@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <header>
+        <h1>Nossos Produtos</h1>
+        <p>Escolha o produto ideal para você.</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="inicio.html">Início</a></li>
+            <li><a href="produtos.html">Produtos</a></li>
+            
+        </ul>
+    </nav>
+
+    <button id="filter-toggle" class="filter-toggle" type="button" aria-label="Abrir filtros">Pesquisar</button>
+    <div id="filter-backdrop" class="filter-backdrop hidden"></div>
+
+    <main class="container">
+        <section class="hero hero-small">
+            <h2>Ofertas especiais</h2>
+            <p>Veja as promoções ativas da loja e aproveite os melhores preços.</p>
+        </section>
+
+     <section class="shop-controls">
+
+    <div id="filters-panel" class="filters">
+
+        <h3 class="filter-title">🔍 Encontrar Produtos</h3>
+
+        <div class="filter-row">
+            <label for="search-name">Pesquisar</label>
+
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="search"
+                       id="search-name"
+                       placeholder="Digite o nome do produto...">
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <label for="category-filter">Categoria</label>
+
+            <select id="category-filter">
+                <option value="all">Todas as categorias</option>
+            </select>
+        </div>
+
+        <div class="price-grid">
+
+            <div class="filter-row">
+                <label for="price-min">Preço mínimo</label>
+                <input type="number"
+                       id="price-min"
+                       placeholder="R$ 0">
+            </div>
+
+            <div class="filter-row">
+                <label for="price-max">Preço máximo</label>
+                <input type="number"
+                       id="price-max"
+                       placeholder="R$ 9999">
+            </div>
+
+        </div>
+
+        <label class="checkbox-label modern-check">
+            <input type="checkbox" id="promo-filter">
+            <span>Somente produtos em promoção</span>
+        </label>
+
+        <button id="clear-filters" class="btn btn-secondary">
+            Limpar filtros
+        </button>
+
+    </div>
+
+</section>
+            <div class="cart-summary">
+                <button id="cart-toggle" class="btn">Ver carrinho <span id="cart-count">(0)</span></button>
+                <div class="cart-total-compact" id="cart-total-compact">Total: R$ 0,00</div>
+            </div>
+        </section>
+
+        <section class="promo-section">
+            <div id="promotions-list" class="promotion-list"></div>
+        </section>
+
+        <section class="produtos"></section>
+    
+        
+    </main>
+
+    <div id="product-modal" class="product-modal hidden">
+        <div class="modal-card">
+            <p class="modal-hint">Clique no lado de fora para sair</p>
+            <div class="modal-media">
+                <div class="modal-image-shell">
+                    <button id="modal-prev" class="gallery-nav gallery-nav-prev" type="button" aria-label="Imagem anterior">‹</button>
+                    <img id="modal-image" src="" alt="">
+                    <button id="modal-next" class="gallery-nav gallery-nav-next" type="button" aria-label="Próxima imagem">›</button>
+                </div>
+                <div id="modal-gallery" class="gallery-thumbs"></div>
+            </div>
+            <div class="modal-content">
+                <h2 id="modal-name"></h2>
+                <p id="modal-cat" class="modal-meta"></p>
+                <p id="modal-desc"></p>
+                <p id="modal-price" class="modal-price"></p>
+                <button id="modal-add-cart" class="btn">Adicionar ao carrinho</button>
+            </div>
+        </div>
+    </div>
+
+    <aside id="cart-drawer" class="cart-drawer hidden">
+        <div class="cart-panel">
+            <header class="cart-header">
+                <h2>Seu carrinho</h2>
+                <button id="cart-close" class="cart-close" aria-label="Fechar">×</button>
+            </header>
+            <div class="cart-items"></div>
+            <footer class="cart-footer">
+                <div class="cart-footer-row">
+                    <span>Total:</span>
+                    <strong id="cart-total-price">R$ 0,00</strong>
+                </div>
+                <button id="checkout-button" class="btn">Finalizar pedido</button>
+            </footer>
+        </div>
+    </aside>
+
+    <script>
+        const STORAGE_KEY = 'lojaProdutos';
+        const PROMO_KEY = 'lojaPromocoes';
+        const THEME_KEY = 'lojaTheme';
+        const CART_KEY = 'lojaCarrinho';
+        const API_BASE = '/api';
+
+        let apiOnline = null;
+        let cart = [];
+        let productsData = [];
+        let promotionsData = [];
+        let currentModalImages = [];
+        let currentModalIndex = 0;
+        let currentFilter = {
+            name: '',
+            category: 'all',
+            minPrice: '',
+            maxPrice: '',
+            promoOnly: false
+        };
+
+        const defaultProducts = [
+            { code: 'P001', name: 'Tênis Casual', category: 'Casual', description: 'Conforto e estilo para o dia a dia.', price: '249.90', image: 'OIP (5).jfif' },
+            { code: 'P002', name: 'Tênis Running', category: 'Esportes', description: 'Leve, resistente e confortável.', price: '399.90', image: 'OIP (4).jfif' },
+            { code: 'P003', name: 'Tênis Street', category: 'Urbano', description: 'Design moderno para qualquer ocasião.', price: '329.90', image: 'OIP (3).jfif' },
+            { code: 'P004', name: 'Tênis Premium', category: 'Premium', description: 'Qualidade superior e máximo conforto.', price: '499.90', image: 'OIP (2).jfif' },
+            { code: 'P005', name: 'Tênis Fitness', category: 'Fitness', description: 'Perfeito para academia e treinos.', price: '279.90', image: 'OIP (1).jfif' }
+        ];
+
+        function apiRequest(path, options = {}) {
+            return fetch(`${API_BASE}${path}`, {
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                ...options
+            })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`API request failed ${response.status}`);
+                }
+                return response.status === 204 ? null : response.json();
+            })
+            .catch(() => null);
+        }
+
+        async function apiCheck() {
+            if (apiOnline !== null) return apiOnline;
+            try {
+                const response = await fetch(`${API_BASE}/products`);
+                apiOnline = response.ok;
+            } catch {
+                apiOnline = false;
+            }
+            return apiOnline;
+        }
+
+        function getProductsFromStorage() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (!stored) return null;
+            try {
+                return JSON.parse(stored);
+            } catch {
+                return null;
+            }
+        }
+
+        function normalizeProducts(products) {
+            if (!Array.isArray(products)) return [];
+            return products.map((product, index) => ({
+                ...product,
+                id: product.id || index + 1,
+                code: product.code || `PROD-${String(index + 1).padStart(3, '0')}`,
+                category: product.category || 'Geral'
+            }));
+        }
+
+        function saveProductsToStorage(products) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeProducts(products)));
+        }
+
+        async function loadProducts() {
+            if (await apiCheck()) {
+                const response = await apiRequest('/products');
+                if (Array.isArray(response)) {
+                    productsData = normalizeProducts(response);
+                    saveProductsToStorage(productsData);
+                    return productsData;
+                }
+            }
+            const stored = getProductsFromStorage();
+            if (stored && Array.isArray(stored)) {
+                productsData = normalizeProducts(stored);
+                return productsData;
+            }
+            productsData = normalizeProducts(defaultProducts);
+            saveProductsToStorage(productsData);
+            return productsData;
+        }
+
+        function getPromotionsFromStorage() {
+            const stored = localStorage.getItem(PROMO_KEY);
+            if (!stored) return null;
+            try {
+                return JSON.parse(stored);
+            } catch {
+                return null;
+            }
+        }
+
+        function savePromotionsToStorage(items) {
+            localStorage.setItem(PROMO_KEY, JSON.stringify(items));
+        }
+
+        async function loadPromotions() {
+            if (await apiCheck()) {
+                const response = await apiRequest('/promotions');
+                if (Array.isArray(response)) {
+                    promotionsData = response;
+                    savePromotionsToStorage(promotionsData);
+                    return promotionsData;
+                }
+            }
+            const stored = getPromotionsFromStorage();
+            if (stored && Array.isArray(stored)) {
+                promotionsData = stored;
+                return promotionsData;
+            }
+            promotionsData = [];
+            return promotionsData;
+        }
+
+        function getCartFromStorage() {
+            const stored = localStorage.getItem(CART_KEY);
+            if (!stored) return [];
+            try {
+                return JSON.parse(stored);
+            } catch {
+                return [];
+            }
+        }
+
+        function saveCartToStorage(items) {
+            localStorage.setItem(CART_KEY, JSON.stringify(items));
+        }
+
+        function loadCart() {
+            cart = getCartFromStorage();
+            return cart;
+        }
+
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme || 'padrao');
+            localStorage.setItem(THEME_KEY, theme || 'padrao');
+        }
+
+        function formatCurrency(value) {
+            const amount = Number(value);
+            if (Number.isNaN(amount)) return 'R$ 0,00';
+            return `R$ ${amount.toFixed(2)}`;
+        }
+
+        function getUniqueCategories(products) {
+            const categories = new Set();
+            products.forEach((product) => {
+                if (product.category && product.category.trim()) {
+                    categories.add(product.category.trim());
+                }
+            });
+            return [...categories].sort();
+        }
+
+        function getFilteredProducts(products) {
+            return products.filter((product) => {
+                const nameMatch = currentFilter.name
+                    ? product.name.toLowerCase().includes(currentFilter.name.toLowerCase())
+                    : true;
+                const categoryMatch = currentFilter.category === 'all'
+                    ? true
+                    : product.category === currentFilter.category;
+                const price = Number(product.price) || 0;
+                const minMatch = currentFilter.minPrice !== '' ? price >= Number(currentFilter.minPrice) : true;
+                const maxMatch = currentFilter.maxPrice !== '' ? price <= Number(currentFilter.maxPrice) : true;
+                const promoMatch = currentFilter.promoOnly
+                    ? Boolean(findActivePromo(product, promotionsData))
+                    : true;
+                return nameMatch && categoryMatch && minMatch && maxMatch && promoMatch;
+            });
+        }
+
+        function renderFilters(products) {
+            const categorySelect = document.getElementById('category-filter');
+            if (!categorySelect) return;
+            const categories = getUniqueCategories(products);
+            categorySelect.innerHTML = '<option value="all">Todos</option>';
+            categories.forEach((category) => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+            categorySelect.value = currentFilter.category;
+        }
+
+        function findActivePromo(product, promotions) {
+            return promotions.find((item) => {
+                const hasSpecificProductCode = typeof item.productCode === 'string' && item.productCode !== '' && item.productCode !== 'all' && item.productCode !== '-1';
+                const isGlobal = !hasSpecificProductCode && (item.productCode === null || item.productCode === 'all' || item.productCode === -1 || item.productCode === '' || item.productIndex === null || item.productIndex === 'all' || item.productIndex === -1 || item.productIndex === '');
+                if (isGlobal) return true;
+                const matchesCode = item.productCode ? product.code === item.productCode : false;
+                const matchesLegacyIndex = item.productIndex !== undefined && item.productIndex !== null && item.productIndex !== 'all' && item.productIndex !== -1 ? Number(item.productIndex) === Number(product.code.replace(/\D/g, '')) : false;
+                return matchesCode || matchesLegacyIndex;
+            });
+        }
+
+        function renderPromotions() {
+            const section = document.getElementById('promotions-list');
+            if (!section) return;
+            section.innerHTML = '';
+
+            if (!Array.isArray(promotionsData) || promotionsData.length === 0) {
+                section.innerHTML = '<p class="empty">Nenhuma promoção cadastrada no momento.</p>';
+                return;
+            }
+
+            promotionsData.forEach((promo) => {
+                const card = document.createElement('article');
+                card.className = 'promotion-card';
+                card.innerHTML = `
+                    <h3>${promo.title}</h3>
+                    <p>${promo.description || 'Oferta especial para você.'}</p>
+                    <span>${promo.discount}% de desconto</span>
+                `;
+                section.appendChild(card);
+            });
+        }
+
+        function renderProducts() {
+            const section = document.querySelector('.produtos');
+            const products = getFilteredProducts(productsData);
+            section.innerHTML = '';
+            renderFilters(productsData);
+
+            if (products.length === 0) {
+                section.innerHTML = '<p class="empty">Nenhum produto disponível.</p>';
+                return;
+            }
+
+            const promotions = promotionsData;
+            products.forEach((product) => {
+                const promo = findActivePromo(product, promotions);
+                const card = document.createElement('div');
+                card.className = 'card';
+                const mainImage = Array.isArray(product.images) && product.images.length > 0
+                    ? product.images[0]
+                    : (product.image || 'https://via.placeholder.com/300x220?text=Sem+Imagem');
+                const discountMarkup = promo ? `<div class="promo-badge">${promo.discount}% OFF</div>` : '';
+                const priceMarkup = promo ? `<h3><span class="old-price">${formatCurrency(product.price)}</span> ${formatCurrency((Number(product.price) * (1 - promo.discount / 100)).toFixed(2))}</h3>` : `<h3>${formatCurrency(product.price)}</h3>`;
+                const shortDescription = (product.description || 'Produto sem descrição.').length > 95
+                    ? `${(product.description || 'Produto sem descrição.').slice(0, 95)}...`
+                    : (product.description || 'Produto sem descrição.');
+                card.innerHTML = `
+                    <img src="${mainImage}" alt="${product.name}">
+                    ${discountMarkup}
+                    <div class="card-body">
+                        <h2>${product.name}</h2>
+                        <p class="product-category">${product.category || 'Geral'}</p>
+                        <p class="product-description">${shortDescription}</p>
+                        <p class="product-code">Código: ${product.code || '—'}</p>
+                        ${priceMarkup}
+                        <div class="card-actions">
+                            <button class="btn btn-detail" type="button" data-code="${product.code}">Detalhes</button>
+                            <button class="btn btn-buy" type="button" data-code="${product.code}">Adicionar ao carrinho</button>
+                        </div>
+                    </div>
+                `;
+                section.appendChild(card);
+            });
+        }
+
+        function renderCart() {
+            const cartDrawer = document.getElementById('cart-drawer');
+            const cartItemsContainer = cartDrawer.querySelector('.cart-items');
+            const totalPrice = cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+            cartItemsContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="empty">Seu carrinho está vazio.</p>';
+            } else {
+                cart.forEach((item) => {
+                    const product = productsData.find((productItem) => productItem.code === item.code);
+                    const cartItem = document.createElement('article');
+                    cartItem.className = 'cart-item';
+                    cartItem.innerHTML = `
+                        <div class="cart-item-header">
+                            <div>
+                                <strong>${item.name}</strong>
+                                <p>${formatCurrency(item.price)} x ${item.quantity}</p>
+                            </div>
+                            <button class="btn btn-delete-small" type="button" data-action="remove" data-code="${item.code}">Remover</button>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="btn btn-secondary" type="button" data-action="decrease" data-code="${item.code}">-</button>
+                            <button class="btn btn-secondary" type="button" data-action="increase" data-code="${item.code}">+</button>
+                        </div>
+                        <small>${product ? product.category : ''}</small>
+                    `;
+                    cartItemsContainer.appendChild(cartItem);
+                });
+            }
+
+            document.getElementById('cart-total-price').textContent = formatCurrency(totalPrice);
+            document.getElementById('cart-total-compact').textContent = `Total: ${formatCurrency(totalPrice)}`;
+            document.getElementById('cart-count').textContent = `(${cart.reduce((sum, item) => sum + item.quantity, 0)})`;
+        }
+
+        function updateFilterState() {
+            currentFilter.name = document.getElementById('search-name').value.trim();
+            currentFilter.category = document.getElementById('category-filter').value;
+            currentFilter.minPrice = document.getElementById('price-min').value;
+            currentFilter.maxPrice = document.getElementById('price-max').value;
+            currentFilter.promoOnly = document.getElementById('promo-filter').checked;
+            renderProducts();
+        }
+
+        function toggleFilters(forceOpen) {
+            const panel = document.getElementById('filters-panel');
+            const backdrop = document.getElementById('filter-backdrop');
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('is-open');
+
+            panel.classList.toggle('is-open', shouldOpen);
+            backdrop.classList.toggle('hidden', !shouldOpen);
+            document.body.classList.toggle('filter-open', shouldOpen);
+        }
+
+        function findProductByCode(code) {
+            return productsData.find((product) => product.code === code);
+        }
+
+        function addToCart(code, quantity = 1) {
+            const product = findProductByCode(code);
+            if (!product) return;
+            const cartItem = cart.find((item) => item.code === code);
+            if (cartItem) {
+                cartItem.quantity += quantity;
+            } else {
+                cart.push({ code: product.code, name: product.name, price: product.price, quantity });
+            }
+            saveCartToStorage(cart);
+            renderCart();
+        }
+
+        function changeCartQuantity(code, delta) {
+            const item = cart.find((entry) => entry.code === code);
+            if (!item) return;
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter((entry) => entry.code !== code);
+            }
+            saveCartToStorage(cart);
+            renderCart();
+        }
+
+        function removeCartItem(code) {
+            cart = cart.filter((item) => item.code !== code);
+            saveCartToStorage(cart);
+            renderCart();
+        }
+
+        function updateModalGallery(index, direction = 'next') {
+            const modal = document.getElementById('product-modal');
+            if (!modal) return;
+            const modalImage = modal.querySelector('#modal-image');
+            const prevButton = modal.querySelector('#modal-prev');
+            const nextButton = modal.querySelector('#modal-next');
+            const gallery = modal.querySelector('#modal-gallery');
+            const productName = modal.querySelector('#modal-name').textContent || 'Produto';
+
+            if (!currentModalImages.length) {
+                modalImage.src = 'https://via.placeholder.com/760x420?text=Sem+Imagem';
+                modalImage.alt = productName;
+                prevButton.classList.add('hidden');
+                nextButton.classList.add('hidden');
+                return;
+            }
+
+            currentModalIndex = (index + currentModalImages.length) % currentModalImages.length;
+            const imageUrl = currentModalImages[currentModalIndex];
+            modalImage.classList.remove('slide-left', 'slide-right');
+            void modalImage.offsetWidth;
+            modalImage.classList.add(direction === 'prev' ? 'slide-right' : 'slide-left');
+            modalImage.src = imageUrl;
+            modalImage.alt = `${productName} ${currentModalIndex + 1}`;
+
+            prevButton.classList.toggle('hidden', currentModalImages.length <= 1);
+            nextButton.classList.toggle('hidden', currentModalImages.length <= 1);
+
+            gallery.querySelectorAll('.gallery-thumb').forEach((thumb, thumbIndex) => {
+                thumb.classList.toggle('is-active', thumbIndex === currentModalIndex);
+            });
+        }
+
+        function showProductModal(product) {
+            const modal = document.getElementById('product-modal');
+            if (!modal) return;
+            const gallery = modal.querySelector('#modal-gallery');
+            const images = Array.isArray(product.images) && product.images.length > 0
+                ? product.images.filter(Boolean)
+                : (product.image ? [product.image] : []);
+
+            currentModalImages = images;
+            currentModalIndex = 0;
+            gallery.innerHTML = '';
+
+            if (images.length > 1) {
+                images.forEach((imageUrl, index) => {
+                    const thumb = document.createElement('button');
+                    thumb.type = 'button';
+                    thumb.className = 'gallery-thumb';
+                    thumb.innerHTML = `<img src="${imageUrl}" alt="${product.name} ${index + 1}">`;
+                    thumb.addEventListener('click', () => {
+                        currentModalIndex = index;
+                        updateModalGallery(index);
+                    });
+                    gallery.appendChild(thumb);
+                });
+            }
+
+            modal.querySelector('#modal-name').textContent = product.name;
+            modal.querySelector('#modal-cat').textContent = `Categoria: ${product.category || 'Geral'}`;
+            modal.querySelector('#modal-desc').textContent = product.description || 'Sem descrição detalhada.';
+            modal.querySelector('#modal-price').textContent = formatCurrency(product.price);
+            const addButton = modal.querySelector('#modal-add-cart');
+            addButton.dataset.code = product.code;
+            updateModalGallery(0, 'next');
+            modal.classList.remove('hidden');
+        }
+
+        function hideProductModal() {
+            const modal = document.getElementById('product-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+        }
+
+        function showCartDrawer() {
+            document.getElementById('cart-drawer').classList.remove('hidden');
+        }
+
+        function hideCartDrawer() {
+            document.getElementById('cart-drawer').classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            cart = loadCart();
+            applyTheme(localStorage.getItem(THEME_KEY) || 'padrao');
+            (async () => {
+                try {
+                    await loadPromotions();
+                    await loadProducts();
+                    renderPromotions();
+                    renderProducts();
+                    renderCart();
+                } catch (error) {
+                    console.error('Erro ao inicializar a página de produtos:', error);
+                    const section = document.querySelector('.produtos');
+                    if (section) {
+                        section.innerHTML = '<p class="empty">Erro ao carregar produtos. Atualize a página.</p>';
+                    }
+                }
+            })();
+
+            const searchName = document.getElementById('search-name');
+            const categoryFilter = document.getElementById('category-filter');
+            const priceMin = document.getElementById('price-min');
+            const priceMax = document.getElementById('price-max');
+            const promoFilter = document.getElementById('promo-filter');
+            const clearFilters = document.getElementById('clear-filters');
+            const filterToggle = document.getElementById('filter-toggle');
+            const filterBackdrop = document.getElementById('filter-backdrop');
+            const cartToggle = document.getElementById('cart-toggle');
+            const cartClose = document.getElementById('cart-close');
+            const checkout = document.getElementById('checkout-button');
+            const modal = document.getElementById('product-modal');
+            const modalAdd = document.getElementById('modal-add-cart');
+            const modalPrev = document.getElementById('modal-prev');
+            const modalNext = document.getElementById('modal-next');
+            const modalImageShell = document.querySelector('.modal-image-shell');
+            const productSection = document.querySelector('.produtos');
+            let touchStartX = 0;
+
+            [searchName, categoryFilter, priceMin, priceMax, promoFilter].forEach((element) => {
+                if (element) {
+                    element.addEventListener('input', updateFilterState);
+                }
+            });
+
+            if (clearFilters) {
+                clearFilters.addEventListener('click', () => {
+                    currentFilter = { name: '', category: 'all', minPrice: '', maxPrice: '', promoOnly: false };
+                    document.getElementById('search-name').value = '';
+                    document.getElementById('category-filter').value = 'all';
+                    document.getElementById('price-min').value = '';
+                    document.getElementById('price-max').value = '';
+                    document.getElementById('promo-filter').checked = false;
+                    renderProducts();
+                });
+            }
+
+            if (filterToggle) {
+                filterToggle.addEventListener('click', () => toggleFilters());
+            }
+
+            if (filterBackdrop) {
+                filterBackdrop.addEventListener('click', () => toggleFilters(false));
+            }
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    toggleFilters(false);
+                    hideProductModal();
+                }
+            });
+
+            if (cartToggle) {
+                cartToggle.addEventListener('click', () => {
+                    showCartDrawer();
+                });
+            }
+
+            if (cartClose) {
+                cartClose.addEventListener('click', hideCartDrawer);
+            }
+
+            if (checkout) {
+                checkout.addEventListener('click', () => {
+                    if (cart.length === 0) {
+                        alert('Seu carrinho está vazio. Adicione produtos antes de finalizar.');
+                        return;
+                    }
+                    const message = cart.map((item) => `${item.quantity}x ${item.name} - ${formatCurrency(item.price)}`).join('\n');
+                    const whatsappMessage = `Olá! Gostaria de comprar:\n${message}\nTotal: ${formatCurrency(cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0))}`;
+                    window.open(`https://wa.me/37998344197?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
+                });
+            }
+
+            if (modalPrev) {
+                modalPrev.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    updateModalGallery(currentModalIndex - 1, 'prev');
+                });
+            }
+
+            if (modalNext) {
+                modalNext.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    updateModalGallery(currentModalIndex + 1, 'next');
+                });
+            }
+
+            if (modalImageShell) {
+                modalImageShell.addEventListener('touchstart', (event) => {
+                    touchStartX = event.changedTouches[0].screenX;
+                }, { passive: true });
+
+                modalImageShell.addEventListener('touchend', (event) => {
+                    const touchEndX = event.changedTouches[0].screenX;
+                    const delta = touchEndX - touchStartX;
+                    if (Math.abs(delta) > 50) {
+                        if (delta < 0) {
+                            updateModalGallery(currentModalIndex + 1, 'next');
+                        } else {
+                            updateModalGallery(currentModalIndex - 1, 'prev');
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            if (modal) {
+                modal.addEventListener('click', (event) => {
+                    if (event.target === modal) {
+                        hideProductModal();
+                    }
+                });
+            }
+
+            if (modalAdd) {
+                modalAdd.addEventListener('click', (event) => {
+                    const code = event.target.dataset.code;
+                    if (code) {
+                        addToCart(code);
+                        hideProductModal();
+                    }
+                });
+            }
+
+            if (productSection) {
+                productSection.addEventListener('click', (event) => {
+                    const button = event.target.closest('button');
+                    if (!button) return;
+                    const productCode = button.dataset.code;
+                    if (!productCode) return;
+                    if (button.classList.contains('btn-detail')) {
+                        const product = findProductByCode(productCode);
+                        if (product) {
+                            showProductModal(product);
+                        }
+                    }
+                    if (button.classList.contains('btn-buy')) {
+                        addToCart(productCode);
+                    }
+                });
+            }
+
+            const cartDrawerElement = document.getElementById('cart-drawer');
+            if (cartDrawerElement) {
+                cartDrawerElement.addEventListener('click', (event) => {
+                    const button = event.target.closest('button');
+                    if (!button) return;
+                    const code = button.dataset.code;
+                    const action = button.dataset.action;
+                    if (!code || !action) return;
+                    if (action === 'remove') removeCartItem(code);
+                    if (action === 'increase') changeCartQuantity(code, 1);
+                    if (action === 'decrease') changeCartQuantity(code, -1);
+                });
+            }
+        });
+    </script>
+
+    <footer>
+        <p>&copy; 2026 Loja de Exemplo - Todos os direitos reservados.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,316 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Corpo */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f4f4;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Cabeçalho */
+header {
+    background: linear-gradient(135deg, #1f2937, #111827);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+header p {
+    max-width: 700px;
+    margin: auto;
+    color: #d1d5db;
+}
+
+.logo {
+    margin-top: 20px;
+}
+
+.logo img {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: white;
+    padding: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.3);
+}
+
+/* Container */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+/* Hero */
+.hero {
+    background: white;
+    padding: 60px 30px;
+    text-align: center;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.1);
+}
+
+.hero h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #111827;
+}
+
+.hero p {
+    max-width: 700px;
+    margin: auto;
+    margin-bottom: 30px;
+    color: #555;
+}
+
+/* Botão */
+.btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 14px 35px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-3px);
+}
+
+/* Promoções */
+.promo-section {
+    margin-top: 50px;
+}
+
+.promotion-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.promotion-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+    transition: .3s;
+}
+
+.promotion-card:hover {
+    transform: translateY(-8px);
+}
+
+.promotion-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.promotion-card .content {
+    padding: 20px;
+}
+
+.promotion-card h3 {
+    margin-bottom: 10px;
+}
+
+.promotion-card p {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.price {
+    color: #e11d48;
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+/* Localização */
+.mapa {
+    width: 90%;
+    max-width: 1200px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.mapa h1 {
+    margin-bottom: 20px;
+    color: #111827;
+}
+
+.mapa iframe {
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.15);
+}
+
+
+
+.mapa .btn {
+    margin-top: 20px;
+    color:#ffffff;
+}
+
+/* Rodapé */
+footer {
+    background: #111827;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+
+    header h1 {
+        font-size: 2rem;
+    }
+
+    .hero {
+        padding: 40px 20px;
+    }
+
+    .hero h2 {
+        font-size: 1.6rem;
+    }
+
+    .logo img {
+        width: 110px;
+        height: 110px;
+    }
+
+    .mapa iframe {
+        height: 300px;
+    }
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0; /* Ocupa toda a tela */
+
+    background-image: url("davi.png");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 100%; /* Aumente para 800px, 900px ou 1000px se desejar */
+
+    opacity: 0.15;
+    z-index: -1;
+    pointer-events: none;
+} 
+
+/* ===========================
+   BOTÃO FLUTUANTE WHATSAPP
+=========================== */
+
+.whatsapp-float{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+
+    width:70px;
+    height:70px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    z-index:9999;
+
+    transition:.3s ease;
+}
+
+.whatsapp-float img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+.whatsapp-float:hover{
+    transform:scale(1.12);
+}
+
+.whatsapp-float:active{
+    transform:scale(.95);
+}
+
+/* Responsivo */
+
+@media(max-width:768px){
+
+    .whatsapp-float{
+        width:60px;
+        height:60px;
+        bottom:20px;
+        right:20px;
+    }
+
+}
+
+/* ===========================
+   BOTÃO FLUTUANTE INSTAGRAM
+=========================== */
+
+.instagram-float{
+    position: fixed;
+    bottom: 105px; /* Fica acima do WhatsApp */
+    right: 25px;
+
+    width: 70px;
+    height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    z-index: 9998;
+
+    transition: .3s ease;
+}
+
+.instagram-float img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.instagram-float:hover{
+    transform: scale(1.12);
+}
+
+.instagram-float:active{
+    transform: scale(.95);
+}
+
+/* Responsivo */
+
+@media (max-width:768px){
+
+    .instagram-float{
+        width: 60px;
+        height: 60px;
+
+        right: 20px;
+        bottom: 95px;
+    }
+
+}

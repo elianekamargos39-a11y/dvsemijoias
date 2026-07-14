@@ -1,0 +1,14 @@
+  CÓDIGO MAPA
+<div class="mapa">
+        <h1>Nossa Localização</h1>
+        <iframe
+            src="https://www.google.com/maps?q=-20.1847973,-44.7714395&amp;z=14&amp;output=embed"
+            width="100%"
+            height="420"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+        <a href="https://maps.google.com/?q=-20.1847973,-44.7714395" target="_blank" rel="noopener noreferrer" class="btn">Abrir no Google Maps</a>
+    </div>

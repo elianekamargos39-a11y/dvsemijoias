@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOGIN - Painel de Produtos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="login-card" id="login-section">
+    <h2>LOGIN</h2>
+    <input type="text" id="usuario" placeholder="Usuário">
+    <input type="password" id="senha" placeholder="Senha">
+    <button class="login-button" onclick="entrar()">Entrar</button>
+  </div>
+
+  <div class="admin-container" id="admin-section">
+    <div class="page">
+      <header class="topo">
+        <div class="topo-content">
+          <div>
+            <h1>Painel de Produtos</h1>
+            <p>Adicione, edite e promova produtos da sua loja com tema e promoções.</p>
+          </div>
+          <button class="logout-button" onclick="sair()">Sair</button>
+        </div>
+      </header>
+
+      <nav>
+        <ul>
+          <li><a href="inicio.html">Início</a></li>
+          <li><a href="produtos.html">Produtos</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+
+      <main class="container">
+        <section class="painel painel-form">
+          <h2>Configurações da loja</h2>
+
+          <h3>Adicionar ou editar produto</h3>
+          <div id="stock-feedback" class="feedback-message" aria-live="polite"></div>
+          <form id="product-form">
+            <label>
+              Nome do produto
+              <input type="text" id="product-name" placeholder="..." required>
+            </label>
+
+            <label>
+              Descrição
+              <textarea id="product-description" placeholder="Breve descrição do produto" rows="3"></textarea>
+            </label>
+
+            <label>
+              Categoria
+              <input type="text" id="product-category" placeholder="Ex: Esportes, Casual, Fitness" required>
+            </label>
+
+            <div class="product-code-preview" id="product-code-preview" style="margin-bottom: 12px; font-weight: 600; color: #2563eb;">
+              Código do produto: <span id="product-code-value">PROD-001</span>
+            </div>
+
+            <label>
+              Fornecedor
+              <input type="text" id="product-supplier" placeholder="Opcional">
+            </label>
+
+            <label>
+              Marca
+              <input type="text" id="product-brand" placeholder="Opcional">
+            </label>
+
+            <label>
+              Unidade de medida
+              <input type="text" id="product-unit" placeholder="Ex: Unidade, Caixa" required>
+            </label>
+
+            <label>
+              Preço de compra (R$)
+              <input type="number" id="product-cost" min="0" step="0.01" placeholder="Ex: 149.90" required>
+            </label>
+
+            <label>
+              Preço de venda (R$)
+              <input type="number" id="product-price" min="0" step="0.01" placeholder="Ex: 199.90" required>
+            </label>
+
+            <label>
+              Quantidade inicial
+              <input type="number" id="product-stock" min="0" step="1" placeholder="Ex: 10" required>
+            </label>
+
+            <label>
+              Estoque mínimo
+              <input type="number" id="product-min-stock" min="0" step="1" placeholder="Ex: 3" required>
+            </label>
+
+            <label>
+              Status
+              <select id="product-status">
+                <option value="Ativo">Ativo</option>
+                <option value="Inativo">Inativo</option>
+              </select>
+            </label>
+
+            <label>
+              Upload de imagens
+              <input type="file" id="product-file" aria-label="Upload de imagens para produto" multiple accept="image/*">
+              <small>Selecione uma ou mais imagens para o produto.</small>
+            </label>
+
+            <button type="submit" id="product-submit" class="btn">Adicionar produto</button>
+            <button type="button" id="cancel-edit" class="btn btn-secondary">Cancelar edição</button>
+          </form>
+
+          <hr>
+
+          <h3>Movimentação de estoque</h3>
+          <form id="stock-movement-form">
+            <label>
+              Produto
+              <select id="movement-product" required></select>
+            </label>
+
+            <label>
+              Tipo
+              <select id="movement-type" required>
+                <option value="entrada">Entrada</option>
+                <option value="saída">Saída</option>
+              </select>
+            </label>
+
+            <label>
+              Quantidade
+              <input type="number" id="movement-quantity" min="1" step="1" required>
+            </label>
+
+            <label>
+              Motivo / Observações
+              <textarea id="movement-observation" rows="2" placeholder="Ex: Compra, devolução, venda, ajuste"></textarea>
+            </label>
+
+            <label>
+              Responsável
+              <input type="text" id="movement-user" placeholder="Admin" required>
+            </label>
+
+            <button type="submit" class="btn">Registrar movimentação</button>
+          </form>
+
+          <hr>
+
+          <h3>Adicionar promoção por produto</h3>
+          <form id="promotion-form">
+            <label>
+              Produto
+              <select id="promotion-product" required></select>
+              <small>Escolha o produto pelo código para evitar que a promoção seja atribuída ao item errado.</small>
+            </label>
+
+            <label>
+              Título da promoção
+              <input type="text" id="promotion-title" placeholder="Ex.: Black Friday" required>
+            </label>
+
+            <label>
+              Descrição
+              <input type="text" id="promotion-description" placeholder="Ex.: 20% de desconto até domingo">
+            </label>
+
+            <label>
+              Desconto (%)
+              <input type="number" id="promotion-discount" min="0" max="100" step="1" placeholder="20" required>
+            </label>
+
+            <button type="submit" class="btn">Salvar promoção</button>
+          </form>
+        </section>
+
+        <section class="painel painel-lista">
+          <div class="stock-dashboard">
+            <div class="stock-card">
+              <span>Total de produtos</span>
+              <strong id="stock-total-products">0</strong>
+            </div>
+            <div class="stock-card">
+              <span>Itens em estoque</span>
+              <strong id="stock-total-items">0</strong>
+            </div>
+            <div class="stock-card warning">
+              <span>Estoque baixo</span>
+              <strong id="stock-low-count">0</strong>
+            </div>
+            <div class="stock-card danger">
+              <span>Sem estoque</span>
+              <strong id="stock-zero-count">0</strong>
+            </div>
+          </div>
+
+          <div class="lista-header">
+            <h2>Produtos cadastrados</h2>
+            <span id="count">0 produtos</span>
+          </div>
+
+          <div class="stock-filters">
+            <input type="search" id="stock-search" placeholder="Pesquisar produto">
+            <select id="stock-category-filter">
+              <option value="all">Todas as categorias</option>
+            </select>
+            <select id="stock-status-filter">
+              <option value="all">Todos os status</option>
+              <option value="normal">Normal</option>
+              <option value="low">Estoque baixo</option>
+              <option value="zero">Sem estoque</option>
+            </select>
+            <select id="stock-sort">
+              <option value="name">Ordenar por nome</option>
+              <option value="stock">Ordenar por quantidade</option>
+              <option value="updated">Ordenar por data</option>
+            </select>
+          </div>
+
+          <div id="product-list" class="product-list"></div>
+
+          <div class="pagination" id="stock-pagination"></div>
+
+          <div class="lista-header lista-header-top">
+            <h2>Movimentações recentes</h2>
+          </div>
+          <div id="stock-movements" class="stock-movements"></div>
+
+          <div class="lista-header lista-header-top">
+            <h2>Promoções</h2>
+          </div>
+          <div id="promotion-list" class="promotion-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lojaProdutos';
+    const THEME_KEY = 'lojaTheme';
+    const PROMO_KEY = 'lojaPromocoes';
+    const MOVEMENTS_KEY = 'lojaMovimentacoes';
+    const API_BASE = '/api';
+
+    let apiOnline = null;
+
+    const defaultProducts = [
+      { code: 'P001', name: 'Tênis Casual', category: 'Casual', description: 'Conforto para uso diário.', price: '249.90', costPrice: '149.90', stockQuantity: 10, minStock: 3, unit: 'Unidade', sku: 'SKU-001', barcode: '789123456001', supplier: 'Fornecedor A', brand: 'Marca X', status: 'Ativo', image: 'OIP (5).jfif' },
+      { code: 'P002', name: 'Tênis Running', category: 'Esportes', description: 'Ideal para corridas e treinos.', price: '399.90', costPrice: '239.90', stockQuantity: 4, minStock: 3, unit: 'Unidade', sku: 'SKU-002', barcode: '789123456002', supplier: 'Fornecedor B', brand: 'Marca Y', status: 'Ativo', image: 'OIP (4).jfif' },
+      { code: 'P003', name: 'Tênis Street', category: 'Urbano', description: 'Design moderno para o dia a dia.', price: '329.90', costPrice: '199.90', stockQuantity: 0, minStock: 2, unit: 'Unidade', sku: 'SKU-003', barcode: '789123456003', supplier: 'Fornecedor C', brand: 'Marca Z', status: 'Ativo', image: 'OIP (3).jfif' },
+      { code: 'P004', name: 'Tênis Premium', category: 'Premium', description: 'Material e acabamento premium.', price: '499.90', costPrice: '329.90', stockQuantity: 2, minStock: 2, unit: 'Unidade', sku: 'SKU-004', barcode: '789123456004', supplier: 'Fornecedor D', brand: 'Marca W', status: 'Ativo', image: 'OIP (2).jfif' },
+      { code: 'P005', name: 'Tênis Fitness', category: 'Fitness', description: 'Perfeito para treinos e academia.', price: '279.90', costPrice: '169.90', stockQuantity: 15, minStock: 4, unit: 'Unidade', sku: 'SKU-005', barcode: '789123456005', supplier: 'Fornecedor E', brand: 'Marca V', status: 'Ativo', image: 'OIP (1).jfif' }
+    ];
+
+    let products = [];
+    let promotions = [];
+    let movements = [];
+    let isLoggedIn = false;
+    let editingProductIndex = null;
+    let currentPage = 1;
+    const pageSize = 6;
+    let stockFilters = { search: '', category: 'all', status: 'all', sort: 'name' };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function apiRequest(path, options = {}) {
+      return fetch(`${API_BASE}${path}`, {
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        ...options
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`API request failed ${response.status}`);
+          }
+          return response.status === 204 ? null : response.json();
+        })
+        .catch(() => null);
+    }
+
+    async function apiCheck() {
+      if (apiOnline !== null) return apiOnline;
+      try {
+        const response = await fetch(`${API_BASE}/products`);
+        apiOnline = response.ok;
+      } catch {
+        apiOnline = false;
+      }
+      return apiOnline;
+    }
+
+    function getProductsFromStorage() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (!stored) return null;
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return null;
+      }
+    }
+
+    function normalizeProducts(items) {
+      if (!Array.isArray(items)) return [];
+      return items.map((product, index) => {
+        const normalizedImages = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+        const fallbackImage = typeof product.image === 'string' && product.image ? product.image : '';
+        const images = normalizedImages.length > 0 ? normalizedImages : (fallbackImage ? [fallbackImage] : []);
+        const stockQuantity = Number(product.stockQuantity ?? product.stock ?? 0);
+        const minStock = Number(product.minStock ?? 3);
+
+        return {
+          ...product,
+          id: product.id || index + 1,
+          code: product.code || generateProductCode(items),
+          category: product.category || 'Geral',
+          sku: product.sku || `SKU-${String(index + 1).padStart(3, '0')}`,
+          stockQuantity,
+          minStock,
+          costPrice: product.costPrice || product.purchasePrice || '0.00',
+          price: product.price || product.salePrice || '0.00',
+          status: product.status || 'Ativo',
+          images,
+          image: product.image || images[0] || ''
+        };
+      });
+    }
+
+    function generateProductCode(items) {
+      const usedCodes = new Set((items || []).map((item) => item.code).filter(Boolean));
+      let counter = 1;
+      while (true) {
+        const candidate = `PROD-${String(counter).padStart(3, '0')}`;
+        if (!usedCodes.has(candidate)) {
+          return candidate;
+        }
+        counter += 1;
+      }
+    }
+
+    function saveProductsToStorage(items) {
+      const normalized = normalizeProducts(items);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      products = normalized;
+      return normalized;
+    }
+
+    async function loadProducts() {
+      if (await apiCheck()) {
+        const response = await apiRequest('/products');
+        if (Array.isArray(response)) {
+          return saveProductsToStorage(response);
+        }
+      }
+      const stored = getProductsFromStorage();
+      if (stored && Array.isArray(stored)) {
+        return saveProductsToStorage(stored);
+      }
+      return saveProductsToStorage(defaultProducts);
+    }
+
+    function getPromotionsFromStorage() {
+      const stored = localStorage.getItem(PROMO_KEY);
+      if (!stored) return null;
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return null;
+      }
+    }
+
+    function savePromotionsToStorage(items) {
+      localStorage.setItem(PROMO_KEY, JSON.stringify(items));
+      promotions = items;
+    }
+
+    async function loadPromotions() {
+      if (await apiCheck()) {
+        const response = await apiRequest('/promotions');
+        if (Array.isArray(response)) {
+          promotions = response;
+          return promotions;
+        }
+      }
+      const stored = getPromotionsFromStorage();
+      if (stored && Array.isArray(stored)) {
+        promotions = stored;
+        return promotions;
+      }
+      promotions = [];
+      return promotions;
+    }
+
+    function getMovementsFromStorage() {
+      const stored = localStorage.getItem(MOVEMENTS_KEY);
+      if (!stored) return [];
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMovementsToStorage(items) {
+      movements = items;
+      localStorage.setItem(MOVEMENTS_KEY, JSON.stringify(items));
+    }
+
+    async function loadMovements() {
+      if (await apiCheck()) {
+        const response = await apiRequest('/stock/movements');
+        if (Array.isArray(response)) {
+          movements = response;
+          saveMovementsToStorage(response);
+          return movements;
+        }
+      }
+      movements = getMovementsFromStorage();
+      return movements;
+    }
+
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme || 'padrao');
+      localStorage.setItem(THEME_KEY, theme || 'padrao');
+      const select = document.getElementById('theme-select');
+      if (select) {
+        select.value = theme || 'padrao';
+      }
+    }
+
+    function loadTheme() {
+      const stored = localStorage.getItem(THEME_KEY) || 'padrao';
+      applyTheme(stored);
+      return stored;
+    }
+
+    function offlineLogin(usuario, senha) {
+      return usuario === 'admin' && senha === '1234';
+    }
+
+    function formatCurrency(value) {
+      const amount = Number(value || 0);
+      return `R$ ${amount.toFixed(2)}`;
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '—';
+      return date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function getStockStatus(stockQuantity, minStock) {
+      const quantity = Number(stockQuantity || 0);
+      const minimum = Number(minStock || 0);
+      if (quantity <= 0) return 'zero';
+      if (quantity <= minimum) return 'low';
+      return 'normal';
+    }
+
+    function getStatusLabel(status) {
+      return status === 'low' ? 'Estoque baixo' : status === 'zero' ? 'Sem estoque' : 'Normal';
+    }
+
+    function showFeedback(message, type = 'info') {
+      const feedback = document.getElementById('stock-feedback');
+      if (!feedback) return;
+      feedback.textContent = message;
+      feedback.className = `feedback-message ${type}`;
+      clearTimeout(showFeedback.timeout);
+      showFeedback.timeout = setTimeout(() => {
+        feedback.textContent = '';
+        feedback.className = 'feedback-message';
+      }, 3500);
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function entrar() {
+      const usuario = document.getElementById('usuario').value.trim();
+      const senha = document.getElementById('senha').value;
+      let response = null;
+      let canLogin = false;
+
+      if (await apiCheck()) {
+        response = await apiRequest('/login', {
+          method: 'POST',
+          body: JSON.stringify({ username: usuario, password: senha })
+        });
+        canLogin = response && response.success;
+      }
+
+      if (!canLogin) {
+        canLogin = offlineLogin(usuario, senha);
+      }
+
+      if (canLogin) {
+        isLoggedIn = true;
+        products = await loadProducts();
+        promotions = await loadPromotions();
+        movements = await loadMovements();
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('admin-section').classList.add('visible');
+        initializeAdmin();
+      } else {
+        alert('Usuário ou senha incorretos. Tente novamente.');
+      }
+    }
+
+    function sair() {
+      isLoggedIn = false;
+      document.getElementById('login-section').classList.remove('hidden');
+      document.getElementById('admin-section').classList.remove('visible');
+      document.getElementById('usuario').value = '';
+      document.getElementById('senha').value = '';
+    }
+
+    function initializeAdmin() {
+      const form = document.getElementById('product-form');
+      const list = document.getElementById('product-list');
+      const count = document.getElementById('count');
+      const fileInput = document.getElementById('product-file');
+      const submitButton = document.getElementById('product-submit');
+      const cancelButton = document.getElementById('cancel-edit');
+      const promotionForm = document.getElementById('promotion-form');
+      const promotionList = document.getElementById('promotion-list');
+      const themeSelect = document.getElementById('theme-select');
+      const promotionProductSelect = document.getElementById('promotion-product');
+      const movementForm = document.getElementById('stock-movement-form');
+      const movementProductSelect = document.getElementById('movement-product');
+      const stockSearch = document.getElementById('stock-search');
+      const stockCategoryFilter = document.getElementById('stock-category-filter');
+      const stockStatusFilter = document.getElementById('stock-status-filter');
+      const stockSort = document.getElementById('stock-sort');
+      const stockPagination = document.getElementById('stock-pagination');
+      const stockAlerts = document.getElementById('stock-alerts');
+      const stockChart = document.getElementById('stock-chart');
+      const totalProductsEl = document.getElementById('stock-total-products');
+      const totalItemsEl = document.getElementById('stock-total-items');
+      const lowCountEl = document.getElementById('stock-low-count');
+      const zeroCountEl = document.getElementById('stock-zero-count');
+      const movementsEl = document.getElementById('stock-movements');
+
+      function populatePromotionProducts() {
+        if (!promotionProductSelect) return;
+        promotionProductSelect.innerHTML = '';
+
+        const allOption = document.createElement('option');
+        allOption.value = 'all';
+        allOption.textContent = 'Todos';
+        promotionProductSelect.appendChild(allOption);
+
+        products.forEach((product) => {
+          const option = document.createElement('option');
+          option.value = product.code;
+          option.textContent = `${product.name} (${product.code})`;
+          promotionProductSelect.appendChild(option);
+        });
+      }
+
+      function populateMovementProducts() {
+        if (!movementProductSelect) return;
+        movementProductSelect.innerHTML = '';
+        products.forEach((product) => {
+          const option = document.createElement('option');
+          option.value = String(product.id);
+          option.textContent = `${product.name} (${product.code})`;
+          movementProductSelect.appendChild(option);
+        });
+      }
+
+      function populateCategoryFilters() {
+        if (!stockCategoryFilter) return;
+        const categories = [...new Set(products.map((product) => product.category || 'Geral'))].sort();
+        stockCategoryFilter.innerHTML = '<option value="all">Todas as categorias</option>' + categories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+      }
+
+      function renderDashboard() {
+        const totalProducts = products.length;
+        const totalItems = products.reduce((sum, item) => sum + Number(item.stockQuantity || 0), 0);
+        const lowCount = products.filter((item) => getStockStatus(item.stockQuantity, item.minStock) === 'low').length;
+        const zeroCount = products.filter((item) => getStockStatus(item.stockQuantity, item.minStock) === 'zero').length;
+
+        if (totalProductsEl) totalProductsEl.textContent = totalProducts;
+        if (totalItemsEl) totalItemsEl.textContent = totalItems;
+        if (lowCountEl) lowCountEl.textContent = lowCount;
+        if (zeroCountEl) zeroCountEl.textContent = zeroCount;
+
+        if (stockAlerts) {
+          const critical = products.filter((item) => getStockStatus(item.stockQuantity, item.minStock) !== 'normal');
+          stockAlerts.innerHTML = critical.length === 0
+            ? '<div class="alert-card">Nenhum produto crítico no momento.</div>'
+            : critical.map((item) => `<div class="alert-card ${getStockStatus(item.stockQuantity, item.minStock) === 'zero' ? 'danger' : 'warning'}">${escapeHtml(item.name)} — ${escapeHtml(getStatusLabel(getStockStatus(item.stockQuantity, item.minStock)))}</div>`).join('');
+        }
+
+        if (stockChart) {
+          const lastDays = Array.from({ length: 7 }, (_, index) => {
+            const date = new Date();
+            date.setDate(date.getDate() - (6 - index));
+            const key = date.toISOString().slice(0, 10);
+            const entries = movements.filter((item) => item.type === 'entrada' && item.timestamp?.slice(0, 10) === key).length;
+            const exits = movements.filter((item) => item.type === 'saída' && item.timestamp?.slice(0, 10) === key).length;
+            return { label: `${date.getDate()}/${date.getMonth() + 1}`, entries, exits };
+          });
+          const maxValue = Math.max(1, ...lastDays.flatMap((day) => [day.entries, day.exits]));
+          stockChart.innerHTML = `
+            <div class="chart-legend"><span>Entradas</span><span>Saídas</span></div>
+            <div class="chart-bars">
+              ${lastDays.map((day) => `
+                <div class="chart-column">
+                  <div class="chart-values">
+                    <div class="chart-bar entry" style="height:${(day.entries / maxValue) * 100}%"></div>
+                    <div class="chart-bar exit" style="height:${(day.exits / maxValue) * 100}%"></div>
+                  </div>
+                  <small>${escapeHtml(day.label)}</small>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      function renderMovements() {
+        if (!movementsEl) return;
+        const recent = [...movements].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0)).slice(0, 8);
+        movementsEl.innerHTML = recent.length === 0
+          ? '<p class="empty">Nenhuma movimentação cadastrada.</p>'
+          : recent.map((movement) => `
+              <article class="stock-movement-card">
+                <strong>${escapeHtml(movement.productName || 'Produto')}</strong>
+                <span>${movement.type === 'entrada' ? 'Entrada' : 'Saída'} · Qtde: ${escapeHtml(movement.quantity)} · Antes: ${escapeHtml(movement.previousStock)} · Depois: ${escapeHtml(movement.currentStock)}</span>
+                <small>${escapeHtml(movement.observation || 'Sem observação')} · ${escapeHtml(movement.user || 'Admin')} · ${formatDate(movement.timestamp)}</small>
+              </article>
+            `).join('');
+      }
+
+      function renderProducts() {
+        const searchTerm = stockFilters.search.trim().toLowerCase();
+        const filteredProducts = products
+          .filter((product) => {
+            const matchesSearch = !searchTerm || `${product.name} ${product.code} ${product.category}`.toLowerCase().includes(searchTerm);
+            const matchesCategory = stockFilters.category === 'all' || product.category === stockFilters.category;
+            const status = getStockStatus(product.stockQuantity, product.minStock);
+            const matchesStatus = stockFilters.status === 'all' || status === stockFilters.status;
+            return matchesSearch && matchesCategory && matchesStatus;
+          })
+          .sort((a, b) => {
+            if (stockFilters.sort === 'stock') return Number(b.stockQuantity || 0) - Number(a.stockQuantity || 0);
+            if (stockFilters.sort === 'updated') return new Date(b.lastUpdated || 0) - new Date(a.lastUpdated || 0);
+            return (a.name || '').localeCompare(b.name || '');
+          });
+
+        const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIndex = (currentPage - 1) * pageSize;
+        const pageItems = filteredProducts.slice(startIndex, startIndex + pageSize);
+
+        list.innerHTML = '';
+        count.textContent = `${filteredProducts.length} ${filteredProducts.length === 1 ? 'produto' : 'produtos'}`;
+
+        if (filteredProducts.length === 0) {
+          list.innerHTML = '<p class="empty">Nenhum produto encontrado.</p>';
+          stockPagination.innerHTML = '';
+          return;
+        }
+
+        const tableWrap = document.createElement('div');
+        tableWrap.className = 'table-wrap';
+        tableWrap.innerHTML = `
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Código</th>
+                <th>Qtd.</th>
+                <th>Mín.</th>
+                <th>Compra</th>
+                <th>Venda</th>
+                <th>Status</th>
+                <th>Últ. Atualização</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        `;
+
+        const tbody = tableWrap.querySelector('tbody');
+        pageItems.forEach((product, index) => {
+          const row = document.createElement('tr');
+          const status = getStockStatus(product.stockQuantity, product.minStock);
+          row.innerHTML = `
+            <td>${escapeHtml(product.id)}</td>
+            <td>${escapeHtml(product.name)}</td>
+            <td>${escapeHtml(product.category || 'Geral')}</td>
+            <td>${escapeHtml(product.code || '—')}</td>
+            <td>${escapeHtml(Number(product.stockQuantity || 0))}</td>
+            <td>${escapeHtml(Number(product.minStock || 0))}</td>
+            <td>${escapeHtml(formatCurrency(product.costPrice || 0))}</td>
+            <td>${escapeHtml(formatCurrency(product.price || 0))}</td>
+            <td><span class="status-pill ${status}">${escapeHtml(getStatusLabel(status))}</span></td>
+            <td>${escapeHtml(formatDate(product.lastUpdated))}</td>
+            <td>
+              <div class="card-actions">
+                <button class="btn-edit btn-small" data-index="${startIndex + index}">Detalhes</button>
+                <button class="btn-edit btn-small" data-index="${startIndex + index}">Editar</button>
+                <button class="btn-delete btn-small" data-index="${startIndex + index}">Excluir</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        list.appendChild(tableWrap);
+
+        const pages = [];
+        for (let page = 1; page <= totalPages; page += 1) {
+          pages.push(`<button class="${page === currentPage ? 'active' : ''}" data-page="${page}">${page}</button>`);
+        }
+        stockPagination.innerHTML = pages.join('');
+      }
+
+      function renderPromotions() {
+        promotionList.innerHTML = '';
+        if (promotions.length === 0) {
+          promotionList.innerHTML = '<p class="empty">Nenhuma promoção cadastrada.</p>';
+          return;
+        }
+
+        promotions.forEach((promo, index) => {
+          const hasSpecificProductCode = typeof promo.productCode === 'string' && promo.productCode !== '' && promo.productCode !== 'all' && promo.productCode !== '-1';
+          const isGlobal = !hasSpecificProductCode && (promo.productCode === null || promo.productCode === 'all' || promo.productCode === -1 || promo.productCode === '' || promo.productIndex === null || promo.productIndex === 'all' || promo.productIndex === -1 || promo.productIndex === '');
+          const product = !isGlobal ? products.find((item, itemIndex) => {
+            const matchesCode = promo.productCode ? item.code === promo.productCode : false;
+            const matchesLegacyIndex = promo.productIndex !== undefined && promo.productIndex !== null && promo.productIndex !== 'all' && promo.productIndex !== -1 ? itemIndex === Number(promo.productIndex) : false;
+            return matchesCode || matchesLegacyIndex;
+          }) : null;
+          const card = document.createElement('article');
+          card.className = 'promotion-card';
+          card.innerHTML = `
+            <div>
+              <h4>${escapeHtml(promo.title)}</h4>
+              <p>${escapeHtml(promo.description || 'Oferta especial')}</p>
+              <span>${promo.discount}% de desconto</span>
+              <small>${isGlobal ? 'Aplicada a todos os produtos' : (product ? `Vinculada ao produto: ${escapeHtml(product.name)} | Código: ${escapeHtml(product.code)}` : 'Produto removido')}</small>
+            </div>
+            <button class="btn-delete btn-delete-small" data-promo-index="${index}">Remover</button>
+          `;
+          promotionList.appendChild(card);
+        });
+      }
+
+      function resetProductForm() {
+        form.reset();
+        editingProductIndex = null;
+        submitButton.textContent = 'Adicionar produto';
+        cancelButton.style.display = 'none';
+      }
+
+      function renderAll() {
+        populatePromotionProducts();
+        populateMovementProducts();
+        populateCategoryFilters();
+        renderDashboard();
+        renderProducts();
+        renderMovements();
+        renderPromotions();
+      }
+
+      if (themeSelect) {
+        themeSelect.addEventListener('change', (event) => {
+          applyTheme(event.target.value);
+        });
+      }
+
+      if (stockSearch) {
+        stockSearch.addEventListener('input', (event) => {
+          stockFilters.search = event.target.value;
+          currentPage = 1;
+          renderProducts();
+        });
+      }
+
+      if (stockCategoryFilter) {
+        stockCategoryFilter.addEventListener('change', (event) => {
+          stockFilters.category = event.target.value;
+          currentPage = 1;
+          renderProducts();
+        });
+      }
+
+      if (stockStatusFilter) {
+        stockStatusFilter.addEventListener('change', (event) => {
+          stockFilters.status = event.target.value;
+          currentPage = 1;
+          renderProducts();
+        });
+      }
+
+      if (stockSort) {
+        stockSort.addEventListener('change', (event) => {
+          stockFilters.sort = event.target.value;
+          renderProducts();
+        });
+      }
+
+      if (stockPagination) {
+        stockPagination.addEventListener('click', (event) => {
+          const pageButton = event.target.closest('button[data-page]');
+          if (!pageButton) return;
+          currentPage = Number(pageButton.dataset.page);
+          renderProducts();
+        });
+      }
+
+      cancelButton.addEventListener('click', resetProductForm);
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const name = document.getElementById('product-name').value.trim();
+        const description = document.getElementById('product-description').value.trim();
+        const category = document.getElementById('product-category').value.trim() || 'Geral';
+        const supplier = document.getElementById('product-supplier').value.trim();
+        const brand = document.getElementById('product-brand').value.trim();
+        const unit = document.getElementById('product-unit').value.trim();
+        const costPrice = document.getElementById('product-cost').value;
+        const priceValue = document.getElementById('product-price').value;
+        const stockValue = document.getElementById('product-stock').value;
+        const minStockValue = document.getElementById('product-min-stock').value;
+        const status = document.getElementById('product-status').value;
+        const files = Array.from(fileInput.files || []);
+        let images = [];
+
+        if (!name || !unit || !costPrice || !priceValue || !stockValue || !minStockValue) {
+          showFeedback('Preencha todos os campos obrigatórios.', 'error');
+          return;
+        }
+
+        if (editingProductIndex !== null && products[editingProductIndex]) {
+          images = Array.isArray(products[editingProductIndex].images) && products[editingProductIndex].images.length > 0
+            ? products[editingProductIndex].images.filter(Boolean)
+            : (products[editingProductIndex].image ? [products[editingProductIndex].image] : []);
+        }
+
+        if (files.length > 0) {
+          const uploadedImages = [];
+          for (const file of files) {
+            if (file.type.startsWith('image/')) {
+              try {
+                uploadedImages.push(await readFileAsDataURL(file));
+              } catch {
+                uploadedImages.push('https://via.placeholder.com/300x220?text=' + encodeURIComponent(file.name));
+              }
+            } else {
+              uploadedImages.push('https://via.placeholder.com/300x220?text=' + encodeURIComponent(file.name));
+            }
+          }
+          if (uploadedImages.length > 0) {
+            images = uploadedImages;
+          }
+        }
+
+        const price = parseFloat(priceValue).toFixed(2);
+        const cost = parseFloat(costPrice).toFixed(2);
+        const stockQuantity = Number(stockValue);
+        const minStock = Number(minStockValue);
+        const image = images[0] || 'https://via.placeholder.com/300x220?text=Sem+Imagem';
+        const productCode = editingProductIndex !== null && products[editingProductIndex]?.code
+          ? products[editingProductIndex].code
+          : generateProductCode(products);
+
+        const newProduct = {
+          name,
+          description,
+          category,
+          supplier,
+          brand,
+          unit,
+          costPrice: cost,
+          price,
+          stockQuantity,
+          minStock,
+          status: status || 'Ativo',
+          image,
+          images,
+          code: productCode,
+          lastUpdated: new Date().toISOString()
+        };
+
+        if (editingProductIndex !== null && products[editingProductIndex]) {
+          const existing = products[editingProductIndex];
+          if (existing.id && await apiCheck()) {
+            const updated = await apiRequest(`/products/${existing.id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ ...existing, ...newProduct })
+            });
+            products[editingProductIndex] = updated || { ...existing, ...newProduct };
+          } else {
+            products[editingProductIndex] = { ...existing, ...newProduct };
+          }
+        } else {
+          if (await apiCheck()) {
+            const created = await apiRequest('/products', {
+              method: 'POST',
+              body: JSON.stringify(newProduct)
+            });
+            products.unshift(created || newProduct);
+          } else {
+            products.unshift(newProduct);
+          }
+        }
+
+        saveProductsToStorage(products);
+        saveMovementsToStorage(movements);
+        populatePromotionProducts();
+        populateMovementProducts();
+        resetProductForm();
+        renderAll();
+        showFeedback('Produto salvo com sucesso.', 'success');
+      });
+
+      list.addEventListener('click', async (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const index = Number(button.getAttribute('data-index'));
+        const product = products[index];
+        if (!product) return;
+
+        if (button.classList.contains('btn-edit')) {
+          if (button.textContent.trim() === 'Detalhes') {
+            alert(`Produto: ${product.name}\nCódigo: ${product.code || '—'}\nEstoque: ${product.stockQuantity}\nEstoque mínimo: ${product.minStock}\nCategoria: ${product.category || 'Geral'}`);
+            return;
+          }
+
+          editingProductIndex = index;
+          document.getElementById('product-name').value = product.name;
+          document.getElementById('product-description').value = product.description || '';
+          document.getElementById('product-category').value = product.category || '';
+          document.getElementById('product-supplier').value = product.supplier || '';
+          document.getElementById('product-brand').value = product.brand || '';
+          document.getElementById('product-unit').value = product.unit || '';
+          document.getElementById('product-cost').value = product.costPrice || '';
+          document.getElementById('product-price').value = product.price || '';
+          document.getElementById('product-stock').value = product.stockQuantity || 0;
+          document.getElementById('product-min-stock').value = product.minStock || 0;
+          document.getElementById('product-status').value = product.status || 'Ativo';
+          submitButton.textContent = 'Salvar edição';
+          cancelButton.style.display = 'inline-flex';
+          document.getElementById('product-name').focus();
+        }
+
+        if (button.classList.contains('btn-delete')) {
+          if (!window.confirm(`Deseja excluir ${product.name}?`)) return;
+          if (product.id && await apiCheck()) {
+            await apiRequest(`/products/${product.id}`, { method: 'DELETE' });
+          }
+          products.splice(index, 1);
+          saveProductsToStorage(products);
+          renderAll();
+          showFeedback('Produto removido.', 'success');
+        }
+      });
+
+      movementForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const productId = movementProductSelect.value;
+        const type = document.getElementById('movement-type').value;
+        const quantity = Number(document.getElementById('movement-quantity').value);
+        const observation = document.getElementById('movement-observation').value.trim();
+        const user = document.getElementById('movement-user').value.trim() || 'Admin';
+        const product = products.find((item) => String(item.id) === String(productId));
+
+        if (!product) {
+          showFeedback('Selecione um produto válido.', 'error');
+          return;
+        }
+
+        if (!quantity || quantity <= 0) {
+          showFeedback('Informe uma quantidade válida.', 'error');
+          return;
+        }
+
+        const previousStock = Number(product.stockQuantity || 0);
+        const nextStock = type === 'entrada' ? previousStock + quantity : previousStock - quantity;
+        if (nextStock < 0) {
+          showFeedback('Estoque insuficiente para essa saída.', 'error');
+          return;
+        }
+
+        product.stockQuantity = nextStock;
+        product.lastUpdated = new Date().toISOString();
+        product.status = getStockStatus(nextStock, product.minStock) === 'normal' ? 'Ativo' : (getStockStatus(nextStock, product.minStock) === 'low' ? 'Ativo' : 'Ativo');
+        const movement = {
+          id: Date.now(),
+          productId: product.id,
+          productCode: product.code,
+          productName: product.name,
+          type,
+          quantity,
+          previousStock,
+          currentStock: nextStock,
+          observation,
+          user,
+          timestamp: new Date().toISOString()
+        };
+
+        if (product.id && await apiCheck()) {
+          await apiRequest(`/products/${product.id}`, {
+            method: 'PUT',
+            body: JSON.stringify(product)
+          });
+          await apiRequest('/stock/movements', {
+            method: 'POST',
+            body: JSON.stringify(movement)
+          });
+        }
+
+        movements.unshift(movement);
+        saveProductsToStorage(products);
+        saveMovementsToStorage(movements);
+        movementForm.reset();
+        renderAll();
+        showFeedback('Movimentação registrada com sucesso.', 'success');
+      });
+
+      promotionForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const title = document.getElementById('promotion-title').value.trim();
+        const description = document.getElementById('promotion-description').value.trim();
+        const discount = document.getElementById('promotion-discount').value;
+        const selectedProduct = promotionProductSelect.value;
+
+        if (!title || !discount || selectedProduct === '') return;
+
+        const productCode = selectedProduct === 'all' ? null : selectedProduct;
+        const newPromotion = { title, description, discount: Number(discount), productCode, productIndex: null };
+
+        if (await apiCheck()) {
+          const created = await apiRequest('/promotions', {
+            method: 'POST',
+            body: JSON.stringify(newPromotion)
+          });
+          promotions.unshift(created || newPromotion);
+        } else {
+          promotions.unshift(newPromotion);
+        }
+
+        savePromotionsToStorage(promotions);
+        promotionForm.reset();
+        renderPromotions();
+      });
+
+      promotionList.addEventListener('click', async (event) => {
+        if (event.target.classList.contains('btn-delete-small')) {
+          const index = Number(event.target.getAttribute('data-promo-index'));
+          const promo = promotions[index];
+          if (promo && promo.id && await apiCheck()) {
+            await apiRequest(`/promotions/${promo.id}`, { method: 'DELETE' });
+          }
+          promotions.splice(index, 1);
+          savePromotionsToStorage(promotions);
+          renderPromotions();
+        }
+      });
+
+      populatePromotionProducts();
+      populateMovementProducts();
+      renderAll();
+      loadTheme();
+      resetProductForm();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+    });
+  </script>
+</body>
+</html>
